@@ -18,7 +18,7 @@ def rows():
                         round(actual / 60 * rng.gauss(1.29 + 0.43 * wind_branch, .045), 3),
                         round(rng.gauss(47 + 4.3 * wind_branch + (rpm - 720) / 305, .85), 3),
                     ))
-    for i, (family, rpm, velocity, hz, dba) in enumerate([
+    candidate_specs = [
         ("cage-a", 960, 1.31, 20.7, 47.7),
         ("cage-a", 954, 2.70, 15.9, 55.0),
         ("cage-b", 1204, 2.05, 14.0, 70.0),
@@ -26,13 +26,19 @@ def rows():
         ("slim-z", 960, 1.50, 23.0, 51.0),
         ("cage-a", 722, 3.50, 21.0, 67.0),
         ("cage-a", 1750, 1.40, 29.0, 52.0),
-    ], 1):
-        out.append(_row(f"CE-{i:02d}", "candidate", family, "BENCH-09", rpm, velocity, hz, dba))
+    ]
+    for i, (family, rpm, velocity, hz, dba) in enumerate(candidate_specs, 1):
+        out.append(_row(f"CE-{i:02d}", "candidate", family, "BENCH-09", rpm, velocity, hz, dba,
+                        unit="mm/s"))
+        # 新台架按 m/s 记录，径向仅为旧档千分之一；同一风机换口径后去向须一致。
+        out.append(_row(f"CE-{i:02d}-MS", "candidate", family, "BENCH-12", rpm,
+                        round(velocity / 1000, 6), hz, dba, unit="m/s"))
     return out
 
 
-def _row(case_id, cohort, family, batch, rpm, velocity, hz, dba):
+def _row(case_id, cohort, family, batch, rpm, velocity, hz, dba, unit="mm/s"):
     return {
         "case_id": case_id, "cohort": cohort, "fan_family": family, "bench_batch": batch,
         "rpm": rpm, "radial_mm_s": velocity, "peak_hz": hz, "sound_dba": dba,
+        "radial_unit": unit, "radial_original": velocity, "radial_original_unit": unit,
     }

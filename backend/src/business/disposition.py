@@ -24,5 +24,8 @@ def classify(row, envelopes):
         "case_id": row["case_id"], "fan_family": row["fan_family"], "rpm": row["rpm"],
         "speed_level_rpm": speed, "peak_to_shaft": round(ratio, 4),
         "log_density": round(density, 4) if density is not None else None,
+        "radial_mm_s": row["radial_mm_s"], "radial_unit": row["radial_unit"],
+        "radial_original": row["radial_original"],
+        "radial_original_unit": row["radial_original_unit"],
         "action": action, "evidence": evidence,
     }

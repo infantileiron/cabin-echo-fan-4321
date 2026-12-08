@@ -10,6 +10,8 @@ PROFILE = {
         "按相同转速台阶比较径向振动、峰频相对轴频和分贝；标准化参数只从拟合集得到。"
         "在独立台架批次估计高斯混合低密度阈值。先应用台架振动上限和共振门槛，再按参考覆盖划派。"
         "包络记录校准分位区间及联合密度门线，仅供模拟试验台复测。"
+        "新台架按 m/s 记录、径向仅为旧档千分之一，入模前统一换算为 mm/s；"
+        "同批可混排两种口径，交接清单保留台架原记值与原单位。"
     ),
     "workflow": [
         "07:40 导出台架批次 hvac-bench-am.csv 并按风机规格归档。",
@@ -22,6 +24,19 @@ PROFILE = {
     "fields": {
         "fan_family": "category", "bench_batch": "category", "rpm": "number",
         "radial_mm_s": "number", "peak_hz": "number", "sound_dba": "number",
+        "radial_unit": "optional_category", "radial_original": "optional_number",
+        "radial_original_unit": "optional_category",
+    },
+    "radial_units": {
+        "units": ["mm/s", "m/s"],
+        "default": "mm/s",
+        "inference_boundary": 0.1,
+        "note": (
+            "radial_mm_s 始终为 mm/s 口径的规范值；radial_unit 为台架原记单位。"
+            "缺省 radial_unit 时，原记值小于 0.1 判为 m/s（新台架，读数 < 0.01），"
+            "否则判为 mm/s（旧档，读数 0.5–3.2）。radial_original 与 "
+            "radial_original_unit 为交接清单的台架原记数，缺省与规范列一致。"
+        ),
     },
     "options": {"tail_fraction": "校准尾部分位 0.03 至 0.30，默认 0.10"},
 }

@@ -60,6 +60,22 @@ NGINX 提供本机 HTTP 入口，PostgreSQL 保存数据版本、计算和签审
 | `radial_mm_s` | number |
 | `peak_hz` | number |
 | `sound_dba` | number |
+| `radial_unit` | optional category（`mm/s` 或 `m/s`） |
+| `radial_original` | optional number |
+| `radial_original_unit` | optional category（`mm/s` 或 `m/s`） |
+
+### 径向振动两种口径
+
+新台架按米每秒（m/s）记录，径向只有旧档千分之一，读数均小于 0.01；旧台架按
+毫米每秒（mm/s）记录，读数在 0.5 至 3.2 之间。
+
+- 提供 `radial_unit` 时以显式单位为准；缺省时按量级确定性推断：原记值小于 0.1
+  判为 `m/s`，否则判为 `mm/s`（两档区间不重叠）。
+- 入模前统一换算到 mm/s（定点保留 3 位小数），现有包络、阈值与去向规则不变。
+- 同一张表可混排两种口径，计算不中断，每台候查件都有去向。
+- 同一台风机换口径后，归一值、联合密度与去向完全一致；交接清单按台架原记数出，
+  由 `radial_original` 与 `radial_original_unit` 保留原记值和原单位。
+- 去重按规范化内容哈希：同一天档重跑不新增数据集，也不丢失记录。
 
 ## 模型参数
 

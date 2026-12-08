@@ -1,4 +1,3 @@
-from hashlib import sha256
 from uuid import uuid4
 
 from sqlalchemy import Column, DateTime, Integer, String, Table, Text, func, select
@@ -6,6 +5,7 @@ from sqlalchemy.dialects.postgresql import insert
 import json
 
 from src.audit import record
+from src.csv_input import canonical_payload, payload_checksum
 from src.storage import metadata
 
 datasets = Table(
@@ -21,9 +21,8 @@ SUMMARY = [datasets.c[key] for key in ("id", "name", "checksum", "size", "create
 
 
 def save_dataset(conn, name, rows, actor):
-    payload = json.dumps(sorted(rows, key=lambda row: row["case_id"]), ensure_ascii=False,
-                         sort_keys=True, separators=(",", ":"), allow_nan=False)
-    checksum = sha256(payload.encode("utf-8")).hexdigest()
+    payload = canonical_payload(rows)
+    checksum = payload_checksum(rows)
     query = (
         insert(datasets).values(id=uuid4().hex, name=name, checksum=checksum, size=len(rows), payload=payload)
         .on_conflict_do_nothing(index_elements=[datasets.c.checksum]).returning(*SUMMARY)
